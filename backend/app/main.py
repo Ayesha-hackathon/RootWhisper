@@ -16,10 +16,10 @@ from backend.app.routers import telemetry_router, devices_router, models_router,
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Initialize SQLite tables on startup (creates users and password_reset_tokens safely)
+    # Initialize database tables on startup
     Base.metadata.create_all(bind=engine)
     
-    # Auto-seed the 3 monitored plant nodes if not already present
+    # Auto-seed the monitored plant nodes and portable ESP32 node if not already present
     db = SessionLocal()
     try:
         for dev_id, meta in ACTIVE_DEVICES.items():

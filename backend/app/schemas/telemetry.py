@@ -26,11 +26,32 @@ class SensorDiagnosticsPayload(BaseModel):
 
 
 class TelemetryIngestRequest(BaseModel):
-    """Common telemetry payload structure used by all ESP32 nodes."""
-    device_id: str = Field(..., description="Plant node identifier: TULSI_01, HIBISCUS_01, or MONEYPLANT_01")
+    """
+    Telemetry ingestion schema supporting both:
+    1. Phase 6 flat payload:
+       device_id, plant_id, timestamp, soil_moisture, ntc_adc, ntc_baseline_adc,
+       ntc_delta_adc, thermal_trend, ambient_temperature, humidity, light_intensity
+    2. Legacy nested payload:
+       device_id, firmware_version, readings, diagnostics
+    """
+    device_id: str = Field(..., description="Device identifier (e.g. ESP32_PORTABLE_01, TULSI_01)")
+    plant_id: Optional[str] = Field(None, description="Monitored plant identifier: TULSI_01, HIBISCUS_01, or MONEYPLANT_01")
+    timestamp: Optional[str] = Field(None, description="ISO timestamp string or null for server reception time")
+    
+    # Direct sensor measurements (Phase 6 specification)
+    soil_moisture: Optional[float] = Field(None, description="Calibrated soil moisture percentage (0-100%)")
+    ntc_adc: Optional[float] = Field(None, description="NTC thermistor current ADC reading (0-4095)")
+    ntc_baseline_adc: Optional[float] = Field(None, description="NTC thermistor baseline ADC reading")
+    ntc_delta_adc: Optional[float] = Field(None, description="NTC thermistor delta counts (ntc_adc - ntc_baseline_adc)")
+    thermal_trend: Optional[str] = Field(None, description="Leaf thermal trend: WARMER, CONSISTENTLY WARMER, SLIGHTLY WARMER, COOLER, or STABLE")
+    ambient_temperature: Optional[float] = Field(None, description="Ambient air temperature in °C from DHT11")
+    humidity: Optional[float] = Field(None, description="Relative humidity in % from DHT11")
+    light_intensity: Optional[float] = Field(None, description="Light intensity in Lux from BH1750")
+
+    # Legacy nested payloads (backwards-compatible)
     firmware_version: Optional[str] = Field("1.0.0", description="Firmware version running on ESP32")
-    readings: SensorReadingsPayload
-    diagnostics: SensorDiagnosticsPayload = Field(default_factory=SensorDiagnosticsPayload)
+    readings: Optional[SensorReadingsPayload] = Field(None, description="Optional nested sensor readings")
+    diagnostics: Optional[SensorDiagnosticsPayload] = Field(default_factory=SensorDiagnosticsPayload, description="Optional hardware diagnostics")
     is_simulated: Optional[bool] = Field(False, description="Flag explicitly marking simulated test data vs physical hardware")
 
 
@@ -38,18 +59,26 @@ class ScreeningResponse(BaseModel):
     """Response returned upon telemetry ingestion and screening."""
     telemetry_id: int
     device_id: str
+    plant_id: Optional[str] = None
     timestamp: str
     screening_output: str
     confidence_score: float
-    expected_leaf_temp_c: Optional[float]
-    actual_leaf_temp_c: float
-    residual_c: Optional[float]
+    expected_leaf_temp_c: Optional[float] = None
+    actual_leaf_temp_c: Optional[float] = None
+    residual_c: Optional[float] = None
     adaptive_threshold_c: Optional[float] = None
     consecutive_elevated_count: Optional[int] = None
     soil_moisture_pct: float
     soil_status: str
     soil_moisture_trend: Optional[str] = None
     thermal_status: str
+    thermal_trend: Optional[str] = None
+    ntc_adc: Optional[float] = None
+    ntc_baseline_adc: Optional[float] = None
+    ntc_delta_adc: Optional[float] = None
+    ambient_temperature: Optional[float] = None
+    humidity: Optional[float] = None
+    light_intensity: Optional[float] = None
     evidence_sufficiency: Optional[str] = None
     scientific_reason: str
     is_simulated: bool

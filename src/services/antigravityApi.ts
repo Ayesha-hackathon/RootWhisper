@@ -74,21 +74,30 @@ export interface BackendDevice {
 export interface BackendTelemetry {
   id: number;
   device_id: string;
+  plant_id?: string;
   timestamp: string;
   soil_moisture_raw: number;
   soil_moisture_pct: number;
-  leaf_temp_c: number;
+  soil_moisture?: number;
+  leaf_temp_c?: number;
   ambient_temp_c: number;
+  ambient_temperature?: number;
   ambient_humidity_pct: number;
+  humidity?: number;
   light_lux: number;
+  light_intensity?: number;
+  ntc_adc?: number;
+  ntc_baseline_adc?: number;
+  ntc_delta_adc?: number;
+  thermal_trend?: string;
   vpd_kpa: number | null;
   delta_t_c: number | null;
-  wifi_rssi: number;
-  mlx_connected: boolean;
-  aht_connected: boolean;
-  bh1750_connected: boolean;
-  soil_sensor_valid: boolean;
-  uptime_seconds: number;
+  wifi_rssi?: number;
+  mlx_connected?: boolean;
+  aht_connected?: boolean;
+  bh1750_connected?: boolean;
+  soil_sensor_valid?: boolean;
+  uptime_seconds?: number;
   quality_status: string;
   quality_issues: string | null;
   is_simulated: boolean;
@@ -338,25 +347,25 @@ class AntigravityApiService {
     };
 
     // Strictly real measurements (never fabricated, never replaced with zero or -99.0):
-    const soilMoist = (hasReceivedData && tele?.soil_sensor_valid && tele.soil_moisture_pct >= 0 && tele.soil_moisture_pct <= 100)
+    const soilMoist = (hasReceivedData && tele?.soil_sensor_valid !== false && tele.soil_moisture_pct >= 0 && tele.soil_moisture_pct <= 100)
       ? Number(tele.soil_moisture_pct.toFixed(1))
-      : null;
+      : (hasReceivedData && tele?.soil_moisture !== undefined && tele.soil_moisture >= 0 && tele.soil_moisture <= 100 ? Number(tele.soil_moisture.toFixed(1)) : null);
 
-    const leafTemp = (hasReceivedData && tele?.mlx_connected && tele.leaf_temp_c >= -10 && tele.leaf_temp_c <= 65)
+    const leafTemp = (hasReceivedData && tele?.mlx_connected !== false && tele.leaf_temp_c !== undefined && tele.leaf_temp_c >= -10 && tele.leaf_temp_c <= 65)
       ? Number(tele.leaf_temp_c.toFixed(1))
       : null;
 
-    const ambientTemp = (hasReceivedData && tele?.aht_connected && tele.ambient_temp_c >= -10 && tele.ambient_temp_c <= 65)
+    const ambientTemp = (hasReceivedData && tele?.aht_connected !== false && tele.ambient_temp_c >= -10 && tele.ambient_temp_c <= 65)
       ? Number(tele.ambient_temp_c.toFixed(1))
-      : null;
+      : (hasReceivedData && tele?.ambient_temperature !== undefined ? Number(tele.ambient_temperature.toFixed(1)) : null);
 
-    const rh = (hasReceivedData && tele?.aht_connected && tele.ambient_humidity_pct >= 0 && tele.ambient_humidity_pct <= 100)
+    const rh = (hasReceivedData && tele?.aht_connected !== false && tele.ambient_humidity_pct >= 0 && tele.ambient_humidity_pct <= 100)
       ? Number(tele.ambient_humidity_pct.toFixed(1))
-      : null;
+      : (hasReceivedData && tele?.humidity !== undefined ? Number(tele.humidity.toFixed(1)) : null);
 
-    const lux = (hasReceivedData && tele?.bh1750_connected && tele.light_lux >= 0)
+    const lux = (hasReceivedData && tele?.bh1750_connected !== false && tele.light_lux >= 0)
       ? Math.round(tele.light_lux)
-      : null;
+      : (hasReceivedData && tele?.light_intensity !== undefined ? Math.round(tele.light_intensity) : null);
 
     const deltaT = (leafTemp !== null && ambientTemp !== null)
       ? Number((leafTemp - ambientTemp).toFixed(1))
@@ -368,31 +377,47 @@ class AntigravityApiService {
 
     // NTC Thermistor Relative Thermal Response Calculation:
     // NTC thermistor provides relative ADC readings, not calibrated temperature in °C.
-    // Baseline ADC reading is nominally 620 counts.
-    const baselineAdc = 620;
+    // Uses direct telemetry fields from ESP32 portable node or calibrated calculations.
+    const baselineAdc = tele?.ntc_baseline_adc ?? 620;
     let currentAdc: number | null = null;
     let thermalTrend: 'WARMER ↑' | 'COOLER ↓' | 'STABLE' = 'STABLE';
     let deltaCounts: number | null = null;
     let deltaDescription = 'Awaiting sensor stream from hardware.';
 
-    if (hasReceivedData && tele?.leaf_temp_c !== null && tele?.leaf_temp_c !== undefined) {
-      if (tele.leaf_temp_c > 100) {
-        currentAdc = Math.round(tele.leaf_temp_c);
-      } else {
-        // Map relative sensor voltage: standard NTC resistance decreases as temperature rises
-        currentAdc = Math.round(baselineAdc - (tele.leaf_temp_c - 24.0) * 20);
+    if (hasReceivedData) {
+      if (tele?.ntc_adc !== null && tele?.ntc_adc !== undefined) {
+        currentAdc = Math.round(tele.ntc_adc);
+      } else if (tele?.leaf_temp_c !== null && tele?.leaf_temp_c !== undefined) {
+        currentAdc = tele.leaf_temp_c > 100
+          ? Math.round(tele.leaf_temp_c)
+          : Math.round(baselineAdc - (tele.leaf_temp_c - 24.0) * 20);
       }
-      deltaCounts = currentAdc - baselineAdc;
 
-      if (deltaCounts <= -15) {
-        thermalTrend = 'WARMER ↑';
-        deltaDescription = `ADC decreased by approximately ${Math.abs(deltaCounts)} counts from baseline.`;
-      } else if (deltaCounts >= 15) {
-        thermalTrend = 'COOLER ↓';
-        deltaDescription = `ADC increased by approximately ${Math.abs(deltaCounts)} counts from baseline.`;
-      } else {
-        thermalTrend = 'STABLE';
-        deltaDescription = `ADC stable within ${Math.abs(deltaCounts)} counts of baseline.`;
+      if (currentAdc !== null) {
+        deltaCounts = tele?.ntc_delta_adc !== null && tele?.ntc_delta_adc !== undefined
+          ? Math.round(tele.ntc_delta_adc)
+          : currentAdc - baselineAdc;
+
+        if (tele?.thermal_trend) {
+          const tr = tele.thermal_trend.toUpperCase();
+          if (tr.includes('WARM')) thermalTrend = 'WARMER ↑';
+          else if (tr.includes('COOL')) thermalTrend = 'COOLER ↓';
+          else thermalTrend = 'STABLE';
+        } else if (deltaCounts <= -15) {
+          thermalTrend = 'WARMER ↑';
+        } else if (deltaCounts >= 15) {
+          thermalTrend = 'COOLER ↓';
+        } else {
+          thermalTrend = 'STABLE';
+        }
+
+        if (thermalTrend.includes('WARM')) {
+          deltaDescription = `ADC decreased by ${Math.abs(deltaCounts)} counts from baseline (leaf warming).`;
+        } else if (thermalTrend.includes('COOL')) {
+          deltaDescription = `ADC increased by ${Math.abs(deltaCounts)} counts from baseline (leaf cooling).`;
+        } else {
+          deltaDescription = `ADC stable within ${Math.abs(deltaCounts)} counts of baseline.`;
+        }
       }
     }
 
