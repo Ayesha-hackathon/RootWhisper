@@ -32,16 +32,16 @@ export const HeaderBanner: React.FC<HeaderBannerProps> = ({
             </span>
             <span className="text-[#55B6A3]/60">·</span>
             <span className="text-[11px] text-[#D9F0EA]/80 font-mono">
-              Fleet Overview
+              Portable ESP32 Sensor Node
             </span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            Your plants are whispering.
+            Botanical Monitoring Dashboard
           </h1>
 
           <p className="text-sm text-[#D9F0EA]/90 mt-1 max-w-2xl leading-relaxed">
-            Real-time biophysical telemetry, environmental insights, and early water-stress detection.
+            Sequential plant health monitoring, environmental insights, and potential water-stress screening.
           </p>
         </div>
 
@@ -51,10 +51,10 @@ export const HeaderBanner: React.FC<HeaderBannerProps> = ({
             <Activity className="w-4 h-4 text-[#55B6A3]" />
             <div className="text-left">
               <p className="text-[10px] text-[#D9F0EA]/70 font-medium leading-none">
-                Active Screenings
+                Monitoring Profiles
               </p>
               <p className="text-xs font-semibold text-white font-mono mt-0.5">
-                {activeScreenings} Species Online
+                {activeScreenings} Plant Profiles
               </p>
             </div>
           </div>

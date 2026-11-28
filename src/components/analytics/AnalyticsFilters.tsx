@@ -140,7 +140,7 @@ export const AnalyticsFilters: React.FC<AnalyticsFiltersProps> = ({
             <option value="all">All 5 Sensor Telemetry Streams</option>
             <option value="leaf_temp">Leaf Thermal Response (NTC)</option>
             <option value="moisture">Soil Moisture (Capacitive)</option>
-            <option value="ambient">Ambient Temp & RH (AHT25)</option>
+            <option value="ambient">Ambient Temp & RH (DHT11)</option>
             <option value="light">Light Irradiance (BH1750)</option>
           </select>
         </div>

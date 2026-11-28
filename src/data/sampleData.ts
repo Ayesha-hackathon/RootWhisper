@@ -108,7 +108,7 @@ export const INITIAL_PLANTS: PlantTelemetry[] = [
       ambientTemperature: {
         id: 'sens-at-01',
         name: 'Ambient Temperature',
-        sensorModel: 'AHT25 Precision Digital',
+        sensorModel: 'DHT11 Ambient Sensor',
         value: null,
         unit: '°C',
         validity: 'unavailable',
@@ -121,7 +121,7 @@ export const INITIAL_PLANTS: PlantTelemetry[] = [
       relativeHumidity: {
         id: 'sens-rh-01',
         name: 'Relative Humidity',
-        sensorModel: 'AHT25 Precision Digital',
+        sensorModel: 'DHT11 Ambient Sensor',
         value: null,
         unit: '%',
         validity: 'unavailable',
@@ -233,7 +233,7 @@ export const INITIAL_PLANTS: PlantTelemetry[] = [
       ambientTemperature: {
         id: 'sens-at-02',
         name: 'Ambient Temperature',
-        sensorModel: 'AHT25 Precision Digital',
+        sensorModel: 'DHT11 Ambient Sensor',
         value: null,
         unit: '°C',
         validity: 'unavailable',
@@ -246,7 +246,7 @@ export const INITIAL_PLANTS: PlantTelemetry[] = [
       relativeHumidity: {
         id: 'sens-rh-02',
         name: 'Relative Humidity',
-        sensorModel: 'AHT25 Precision Digital',
+        sensorModel: 'DHT11 Ambient Sensor',
         value: null,
         unit: '%',
         validity: 'unavailable',
@@ -358,7 +358,7 @@ export const INITIAL_PLANTS: PlantTelemetry[] = [
       ambientTemperature: {
         id: 'sens-at-03',
         name: 'Ambient Temperature',
-        sensorModel: 'AHT25 Precision Digital',
+        sensorModel: 'DHT11 Ambient Sensor',
         value: null,
         unit: '°C',
         validity: 'unavailable',
@@ -371,7 +371,7 @@ export const INITIAL_PLANTS: PlantTelemetry[] = [
       relativeHumidity: {
         id: 'sens-rh-03',
         name: 'Relative Humidity',
-        sensorModel: 'AHT25 Precision Digital',
+        sensorModel: 'DHT11 Ambient Sensor',
         value: null,
         unit: '%',
         validity: 'unavailable',
@@ -443,9 +443,9 @@ export const INITIAL_NODES: ESP32Node[] = [
     packetRate: '0 pkt/s',
     packetLoss: 0,
     sensors: [
-      { name: 'Soil Capacitive Probe', model: 'Chirp v1.2 Analog', status: 'offline' },
+      { name: 'Soil Capacitive Probe', model: 'Capacitive Soil Sensor', status: 'offline' },
       { name: 'Leaf Thermal Sensor', model: 'NTC Thermistor', status: 'offline' },
-      { name: 'Ambient Temp & RH', model: 'AHT25 Precision Digital', status: 'offline' },
+      { name: 'Ambient Temp & RH', model: 'DHT11 Ambient Sensor', status: 'offline' },
       { name: 'Ambient Light Sensor', model: 'BH1750 Digital Lux', status: 'offline' },
     ],
   },
@@ -464,9 +464,9 @@ export const INITIAL_NODES: ESP32Node[] = [
     packetRate: '0 pkt/s',
     packetLoss: 0,
     sensors: [
-      { name: 'Soil Capacitive Probe', model: 'Chirp v1.2 Analog', status: 'offline' },
+      { name: 'Soil Capacitive Probe', model: 'Capacitive Soil Sensor', status: 'offline' },
       { name: 'Leaf Thermal Sensor', model: 'NTC Thermistor', status: 'offline' },
-      { name: 'Ambient Temp & RH', model: 'AHT25 Precision Digital', status: 'offline' },
+      { name: 'Ambient Temp & RH', model: 'DHT11 Ambient Sensor', status: 'offline' },
       { name: 'Ambient Light Sensor', model: 'BH1750 Digital Lux', status: 'offline' },
     ],
   },
@@ -485,9 +485,9 @@ export const INITIAL_NODES: ESP32Node[] = [
     packetRate: '0 pkt/s',
     packetLoss: 0,
     sensors: [
-      { name: 'Soil Capacitive Probe', model: 'Chirp v1.2 Analog', status: 'offline' },
+      { name: 'Soil Capacitive Probe', model: 'Capacitive Soil Sensor', status: 'offline' },
       { name: 'Leaf Thermal Sensor', model: 'NTC Thermistor', status: 'offline' },
-      { name: 'Ambient Temp & RH', model: 'AHT25 Precision Digital', status: 'offline' },
+      { name: 'Ambient Temp & RH', model: 'DHT11 Ambient Sensor', status: 'offline' },
       { name: 'Ambient Light Sensor', model: 'BH1750 Digital Lux', status: 'offline' },
     ],
   },

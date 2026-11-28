@@ -228,7 +228,7 @@ export const PlantDetailModal: React.FC<PlantDetailModalProps> = ({
           {/* Real-time Telemetry Metrics Table */}
           <div>
             <h3 className="text-xs font-semibold text-[#123B36] uppercase tracking-wider mb-2.5">
-              Live Edge Sensor Telemetry ({plant.nodeId})
+              Live Sensor Readings ({plant.code})
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div className="p-3 rounded-lg bg-[#F5FAF8] border border-[#D4E7E1]">
@@ -240,7 +240,7 @@ export const PlantDetailModal: React.FC<PlantDetailModalProps> = ({
                   {plant.soilMoisture !== null ? `${plant.soilMoisture.toFixed(1)}%` : 'N/A'}
                 </p>
                 <p className="text-[10px] text-[#78847C] mt-0.5">
-                  Threshold: {plant.soilMoistureThreshold}%
+                  Capacitive Sensor
                 </p>
               </div>
 
@@ -256,14 +256,30 @@ export const PlantDetailModal: React.FC<PlantDetailModalProps> = ({
                   <span className="text-[10px] font-normal font-sans text-[#78847C] ml-1">counts</span>
                 </p>
                 <p className="text-[10px] text-[#78847C] mt-0.5">
-                  NTC Relative Sensor
+                  NTC Thermistor
+                </p>
+              </div>
+
+              <div className="p-3 rounded-lg bg-[#F5FAF8] border border-[#D4E7E1]">
+                <span className="text-[#78847C] text-[11px] flex items-center gap-1">
+                  <Thermometer className="w-3.5 h-3.5 text-[#123B36]" />
+                  Ambient Temp & RH
+                </span>
+                <p className="text-base font-bold font-mono text-[#123B36] mt-1 tabular-nums">
+                  {plant.ambientTemperature !== null ? `${plant.ambientTemperature.toFixed(1)}°C` : 'N/A'}
+                  <span className="text-xs font-normal font-sans text-[#78847C] ml-1.5">
+                    {plant.relativeHumidity !== null ? `${plant.relativeHumidity.toFixed(0)}%` : ''}
+                  </span>
+                </p>
+                <p className="text-[10px] text-[#78847C] mt-0.5">
+                  DHT11 Sensor
                 </p>
               </div>
 
               <div className="p-3 rounded-lg bg-[#F5FAF8] border border-[#D4E7E1]">
                 <span className="text-[#78847C] text-[11px] flex items-center gap-1">
                   <Sun className="w-3.5 h-3.5 text-[#C58A35]" />
-                  Ambient Light
+                  Light Intensity
                 </span>
                 <p className="text-lg font-bold font-mono text-[#123B36] mt-1 tabular-nums">
                   {plant.lightIntensity !== null ? `${plant.lightIntensity.toLocaleString()} ` : 'N/A '}
@@ -273,19 +289,6 @@ export const PlantDetailModal: React.FC<PlantDetailModalProps> = ({
                   BH1750 Sensor
                 </p>
               </div>
-
-              <div className="p-3 rounded-lg bg-[#F5FAF8] border border-[#D4E7E1]">
-                <span className="text-[#78847C] text-[11px] flex items-center gap-1">
-                  <Activity className="w-3.5 h-3.5 text-[#087E75]" />
-                  Stomatal Proxy
-                </span>
-                <p className="text-lg font-bold font-mono text-[#123B36] mt-1 tabular-nums">
-                  {plant.stomatalConductanceProxy}
-                </p>
-                <p className="text-[10px] text-[#78847C] mt-0.5">
-                  mmol/m²s conductance
-                </p>
-              </div>
             </div>
           </div>
         </div>
@@ -293,7 +296,7 @@ export const PlantDetailModal: React.FC<PlantDetailModalProps> = ({
         {/* Footer Actions */}
         <div className="px-6 py-4 border-t border-[#D9F0EA] bg-[#F5FAF8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="text-[11px] font-mono text-[#78847C]">
-            RSSI: {plant.wifiRssi !== null ? `${plant.wifiRssi} dBm` : 'N/A'} · Battery: {plant.batteryVoltage ? `${plant.batteryVoltage.toFixed(2)}V` : 'N/A'}
+            Profile: {plant.code} · Last Measurement: {plant.lastUpdated || 'Waiting for readings'}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

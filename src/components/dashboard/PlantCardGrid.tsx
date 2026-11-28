@@ -30,28 +30,28 @@ const renderHardwareStateBadge = (state?: HardwareNodeState) => {
       return (
         <span className="flex items-center gap-1 text-[#48D597] font-semibold text-[10px]">
           <span className="w-1.5 h-1.5 rounded-full bg-[#48D597] animate-pulse" />
-          ONLINE
+          CONNECTED
         </span>
       );
     case 'WAITING FOR FIRST DATA':
       return (
         <span className="flex items-center gap-1 text-[#A8C3A0] font-semibold text-[10px]">
           <span className="w-1.5 h-1.5 rounded-full bg-[#A8C3A0]" />
-          WAITING FOR DATA
+          AWAITING READINGS
         </span>
       );
     case 'STALE':
       return (
         <span className="flex items-center gap-1 text-[#C58A35] font-semibold text-[10px]">
           <span className="w-1.5 h-1.5 rounded-full bg-[#C58A35]" />
-          STALE
+          LAST READING &gt;40M
         </span>
       );
     case 'CONNECTION ERROR':
       return (
         <span className="flex items-center gap-1 text-[#C95D58] font-semibold text-[10px]">
           <span className="w-1.5 h-1.5 rounded-full bg-[#C95D58]" />
-          CONNECTION ERROR
+          SENSOR ERROR
         </span>
       );
     case 'OFFLINE':
@@ -59,7 +59,7 @@ const renderHardwareStateBadge = (state?: HardwareNodeState) => {
       return (
         <span className="flex items-center gap-1 text-[#78847C] font-semibold text-[10px]">
           <span className="w-1.5 h-1.5 rounded-full bg-[#78847C]" />
-          OFFLINE
+          DISCONNECTED
         </span>
       );
   }
@@ -89,10 +89,9 @@ export const PlantCard: React.FC<PlantCardProps> = ({ plant, onViewDetails }) =>
           className="h-full w-auto max-w-full object-contain filter drop-shadow-xs transition-transform duration-300 hover:scale-105"
         />
 
-        {/* Backend-Derived Hardware Node Status Badge */}
+        {/* Profile & Node Status Badge */}
         <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#123B36] text-white border border-[#1A4D45] text-[11px] font-mono font-medium shadow-xs">
-          <Wifi className="w-3 h-3 text-[#55B6A3]" />
-          <span>{plant.nodeId}</span>
+          <span>{plant.code}</span>
           <span className="text-[#55B6A3]">·</span>
           {renderHardwareStateBadge(plant.hardwareStatus)}
         </div>
@@ -154,10 +153,10 @@ export const PlantCard: React.FC<PlantCardProps> = ({ plant, onViewDetails }) =>
           <div className="mt-4 p-3 rounded-lg bg-[#FAF9F3] border border-[#E9E2F5] text-xs text-[#26342D] space-y-1">
             <div className="flex items-center gap-1.5 font-semibold text-[#173F32]">
               <AlertTriangle className="w-3.5 h-3.5 text-[#C58A35]" />
-              <span>Sensor Offline</span>
+              <span>Awaiting Readings</span>
             </div>
             <p className="text-[11px] text-[#78847C] leading-relaxed">
-              Waiting for sensor data. Connect your ESP32 node to start live monitoring.
+              Waiting for sensor readings. Connect the portable ESP32 node to log telemetry for this plant.
             </p>
           </div>
         )}
@@ -282,7 +281,7 @@ export const PlantCard: React.FC<PlantCardProps> = ({ plant, onViewDetails }) =>
           <div className="flex items-center gap-1.5 text-[11px] text-[#78847C]">
             <Clock className="w-3 h-3 text-[#55B6A3]" />
             <span className="truncate">
-              {plant.lastUpdated ? `Updated ${plant.lastUpdated}` : 'Waiting for connection'}
+              {plant.lastUpdated ? `Last Measurement: ${plant.lastUpdated}` : 'Awaiting readings'}
             </span>
           </div>
 
@@ -290,7 +289,7 @@ export const PlantCard: React.FC<PlantCardProps> = ({ plant, onViewDetails }) =>
             onClick={() => onViewDetails(plant)}
             className="flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-semibold text-white bg-[#087E75] hover:bg-[#123B36] transition-colors cursor-pointer shadow-xs"
           >
-            <span>View Details</span>
+            <span>View Plant</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         </div>

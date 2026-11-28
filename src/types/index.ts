@@ -22,7 +22,7 @@ export interface SensorMetricDetail {
 
 export interface AiBaselineStats {
   expectedLeafTemp: number; // °C calculated from baseline model
-  observedLeafTemp: number; // °C from MLX90614
+  observedLeafTemp: number; // °C from foliar thermal sensor
   temperatureResidual: number; // T_observed - T_expected (°C)
   adaptiveThreshold: number; // °C trigger threshold
   baselineLearningStatus: 'converged' | 'adapting' | 'calibrating';

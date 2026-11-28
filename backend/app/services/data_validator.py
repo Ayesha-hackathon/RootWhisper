@@ -44,11 +44,11 @@ def validate_telemetry_payload(payload: TelemetryIngestRequest, device_record: D
 
     # 1. Hardware Connection Flags
     if not diag.mlx_connected:
-        issues.append("MLX90614 infrared leaf sensor disconnected or I2C bus error")
+        issues.append("Leaf thermal sensor (NTC thermistor) disconnected or hardware error")
         status = "INVALID"
 
     if not diag.aht_connected:
-        issues.append("AHT25 ambient temperature/humidity sensor disconnected or I2C bus error")
+        issues.append("Ambient sensor (DHT11) disconnected or reading error")
         status = "INVALID"
 
     if not diag.bh1750_connected:

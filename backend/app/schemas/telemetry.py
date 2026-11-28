@@ -9,17 +9,17 @@ class SensorReadingsPayload(BaseModel):
     """Raw readings payload sent from ESP32."""
     soil_moisture_raw: int = Field(..., description="Raw 12-bit ADC reading (0-4095) from capacitive sensor")
     soil_moisture_pct: Optional[float] = Field(None, description="Calculated soil moisture percentage, or recomputed on server")
-    leaf_temp_c: float = Field(..., description="Leaf surface temperature from MLX90614 in Celsius")
-    ambient_temp_c: float = Field(..., description="Ambient air temperature from AHT25 in Celsius")
-    ambient_humidity_pct: float = Field(..., description="Ambient relative humidity from AHT25 in percentage")
+    leaf_temp_c: float = Field(..., description="Leaf thermal response or temperature reading")
+    ambient_temp_c: float = Field(..., description="Ambient air temperature from DHT11 in Celsius")
+    ambient_humidity_pct: float = Field(..., description="Ambient relative humidity from DHT11 in percentage")
     light_lux: float = Field(..., description="Ambient light intensity from BH1750 in Lux")
 
 
 class SensorDiagnosticsPayload(BaseModel):
     """Diagnostic flags and hardware telemetry from ESP32."""
     wifi_rssi: Optional[int] = Field(None, description="Wi-Fi Received Signal Strength Indication in dBm")
-    mlx_connected: bool = Field(True, description="True if MLX90614 I2C handshake succeeded")
-    aht_connected: bool = Field(True, description="True if AHT25 I2C handshake succeeded")
+    mlx_connected: bool = Field(True, description="True if leaf thermal sensor (NTC/probe) signal is healthy")
+    aht_connected: bool = Field(True, description="True if ambient sensor (DHT11) signal is healthy")
     bh1750_connected: bool = Field(True, description="True if BH1750 I2C handshake succeeded")
     soil_sensor_valid: bool = Field(True, description="True if analog voltage is within safe ESP32 range")
     uptime_seconds: Optional[int] = Field(0, description="Node uptime in seconds")
