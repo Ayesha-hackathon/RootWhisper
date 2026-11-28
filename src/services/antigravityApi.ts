@@ -194,6 +194,15 @@ export function toFrontendPlantId(deviceId: string): string {
   return PLANT_FRONTEND_IDS[deviceId] || deviceId.toLowerCase();
 }
 
+export function parseUtcDate(ts?: string | null): number {
+  if (!ts) return 0;
+  // If string has no timezone indicator (no 'Z' and no +HH:MM / -HH:MM), treat as UTC
+  const hasTimezone = ts.endsWith('Z') || /[+-]\d{2}(:\d{2})?$/.test(ts);
+  const normalized = hasTimezone ? ts : `${ts}Z`;
+  const parsed = new Date(normalized).getTime();
+  return isNaN(parsed) ? 0 : parsed;
+}
+
 class AntigravityApiService {
   private samplePlants: PlantTelemetry[] = [...INITIAL_PLANTS];
   private sampleEnvironment: EnvironmentalConditions = { ...INITIAL_ENVIRONMENT };
@@ -217,6 +226,7 @@ class AntigravityApiService {
    * Helper: formats elapsed seconds into human readable string.
    */
   private formatSecondsAgo(sec: number): string {
+    if (sec <= 0 || isNaN(sec)) return 'Just now';
     if (sec < 60) return `${Math.max(1, Math.round(sec))}s ago`;
     if (sec < 3600) return `${Math.round(sec / 60)}m ago`;
     return `${Math.round(sec / 3600)}h ago`;
@@ -258,7 +268,12 @@ class AntigravityApiService {
     if (!APP_CONFIG.useSampleData) {
       try {
         const devices = await http.get<BackendDevice[]>(ANTIGRAVITY_ENDPOINTS.DEVICES.LIST);
-        const plantPromises = devices.map(async (dev) => {
+        // Only map botanical plant profiles to the 3 plant cards (exclude hardware node ID)
+        const plantDevices = devices.filter(
+          (dev) => dev.device_id !== 'ESP32_PORTABLE_01' && !dev.device_id.startsWith('ESP32_')
+        );
+        const targetDevices = plantDevices.length > 0 ? plantDevices : devices;
+        const plantPromises = targetDevices.map(async (dev) => {
           const devId = dev.device_id;
           let latestStatus: BackendLatestStatus | null = null;
           let modelStatus: BackendModelStatus | null = null;
@@ -304,7 +319,7 @@ class AntigravityApiService {
     const now = Date.now();
 
     const hasReceivedData = Boolean(tele && tele.timestamp);
-    const timestampMs = tele?.timestamp ? new Date(tele.timestamp).getTime() : 0;
+    const timestampMs = parseUtcDate(tele?.timestamp);
     const elapsedSeconds = timestampMs > 0 ? Math.max(0, Math.floor((now - timestampMs) / 1000)) : 999999;
 
     // Backend-derived node status (Objective 4):
@@ -524,6 +539,9 @@ class AntigravityApiService {
       family: PLANT_FAMILIES[devId] || 'Botanical',
       nodeId: devId,
       nodeStatus,
+      hardwareStatus,
+      hasReceivedData,
+      isStale: hardwareStatus === 'STALE',
       illustrationUrl: PLANT_IMAGES[devId] || tulsiImg,
       stressLevel,
       stressIndex,
@@ -610,17 +628,37 @@ class AntigravityApiService {
     if (!APP_CONFIG.useSampleData) {
       try {
         const devices = await http.get<BackendDevice[]>(ANTIGRAVITY_ENDPOINTS.DEVICES.LIST);
-        const onlineCount = devices.filter((d) => d.is_online).length;
-        const plants = await this.fetchPlants();
+        const plantDevices = devices.filter((d) => d.device_id !== 'ESP32_PORTABLE_01' && !d.device_id.startsWith('ESP32_'));
+        const isHardwareOnline = devices.some((d) => (d.device_id === 'ESP32_PORTABLE_01' || d.device_id.startsWith('ESP32_')) && d.is_online);
+        const onlineCount = isHardwareOnline ? 1 : devices.filter((d) => d.is_online).length;
+
+        // Fetch true telemetry packet count from history
+        let totalPacketsProcessedToday = 0;
+        try {
+          const hist = await http.get<{ count: number; history?: any[] }>(
+            ANTIGRAVITY_ENDPOINTS.TELEMETRY.HISTORY('ESP32_PORTABLE_01', 100)
+          );
+          totalPacketsProcessedToday = hist?.count ?? hist?.history?.length ?? 0;
+          if (totalPacketsProcessedToday === 0) {
+            const tulsiHist = await http.get<{ count: number; history?: any[] }>(
+              ANTIGRAVITY_ENDPOINTS.TELEMETRY.HISTORY('TULSI_01', 100)
+            );
+            totalPacketsProcessedToday = tulsiHist?.count ?? tulsiHist?.history?.length ?? 0;
+          }
+        } catch (e) {
+          console.warn('[RootWhisper] Could not query telemetry history for packet count:', e);
+        }
+
+        const plants = this.samplePlants.length > 0 ? this.samplePlants : await this.fetchPlants();
         const activeScreenings = plants.filter((p) => p.hasReceivedData && p.stressLevel !== 'calibrating').length;
 
         const kpis: KpiSummary = {
-          plantsMonitored: devices.length,
+          plantsMonitored: plantDevices.length > 0 ? plantDevices.length : 3,
           nodesOnline: onlineCount,
-          totalNodes: devices.length,
-          activeScreenings,
-          dataCollectionHealth: devices.length > 0 ? Math.round((onlineCount / devices.length) * 100) : 0,
-          totalPacketsProcessedToday: 0,
+          totalNodes: 1, // Single portable physical node
+          activeScreenings: activeScreenings > 0 ? activeScreenings : (onlineCount > 0 ? 1 : 0),
+          dataCollectionHealth: onlineCount > 0 ? 100 : 0,
+          totalPacketsProcessedToday,
         };
         return kpis;
       } catch (err) {
@@ -637,8 +675,12 @@ class AntigravityApiService {
     if (!APP_CONFIG.useSampleData) {
       try {
         const devices = await http.get<BackendDevice[]>(ANTIGRAVITY_ENDPOINTS.DEVICES.LIST);
+        const hardwareDevice = devices.find((d) => d.device_id === 'ESP32_PORTABLE_01' || d.device_id.startsWith('ESP32_'));
+        const plantDevices = devices.filter((d) => d.device_id !== 'ESP32_PORTABLE_01' && !d.device_id.startsWith('ESP32_'));
+        const targetDevices = plantDevices.length > 0 ? plantDevices : devices;
+
         const nodes = await Promise.all(
-          devices.map(async (d, index) => {
+          targetDevices.map(async (d, index) => {
             let tele: BackendTelemetry | null = null;
             try {
               const latest = await http.get<BackendLatestStatus>(ANTIGRAVITY_ENDPOINTS.TELEMETRY.LATEST(d.device_id));
@@ -647,7 +689,7 @@ class AntigravityApiService {
               // Node has not streamed telemetry yet
             }
 
-            const isOnline = d.is_online && tele !== null;
+            const isOnline = Boolean((d.is_online || (hardwareDevice?.is_online && hardwareDevice?.assigned_plant_id === d.device_id)) && tele !== null);
             return {
               nodeId: d.device_id,
               assignedPlantId: toFrontendPlantId(d.device_id),

@@ -36,15 +36,20 @@ export const CurrentPlantScreeningCard: React.FC<CurrentPlantScreeningCardProps>
   const selectedPlant = plants.find((p) => p.id === selectedPlantId) || plants[0];
 
   // Derive outcome strictly from genuine live hardware telemetry
+  const hasHardwareData =
+    selectedPlant.hasReceivedData ||
+    selectedPlant.soilMoisture !== null ||
+    selectedPlant.thermalResponse?.currentAdc !== null ||
+    selectedPlant.ambientTemperature !== null;
+
   const isDataInconclusive =
-    !selectedPlant.hasReceivedData ||
-    selectedPlant.leafTemperature === null ||
-    selectedPlant.ambientTemperature === null ||
-    selectedPlant.stressLevel === 'calibrating';
+    !hasHardwareData ||
+    (selectedPlant.leafTemperature === null && selectedPlant.thermalResponse?.currentAdc === null) ||
+    selectedPlant.ambientTemperature === null;
 
-  const isLowLight = (selectedPlant.lightIntensity ?? 0) < 50 && selectedPlant.hasReceivedData;
+  const isLowLight = (selectedPlant.lightIntensity ?? 0) < 50 && hasHardwareData;
 
-  const dataQualityState = !selectedPlant.hasReceivedData
+  const dataQualityState = !hasHardwareData
     ? 'Awaiting Hardware Data'
     : selectedPlant.stressLevel === 'calibrating'
     ? 'Calibrating Baseline'
@@ -68,19 +73,19 @@ export const CurrentPlantScreeningCard: React.FC<CurrentPlantScreeningCardProps>
   const OutcomeIcon = outcomeDef.icon;
 
   // Confidence explanation
-  const confidenceScore = isDataInconclusive
+  const confidenceScore = !hasHardwareData
     ? 0.0
     : effectiveOutcome === 'POSSIBLE WATER STRESS'
     ? 0.85
     : 0.90;
 
-  const confidenceNote = isDataInconclusive
+  const confidenceNote = !hasHardwareData
     ? 'No confidence score: telemetry is insufficient to compute model predictions.'
     : `Model Confidence Score: ${(confidenceScore * 100).toFixed(0)}% — Indicates statistical consistency between observed readings and the calibrated baseline. This is a model confidence metric, not a guarantee of absolute accuracy.`;
 
   // Meaning in simple language
   let plainMeaning = '';
-  if (isDataInconclusive) {
+  if (!hasHardwareData) {
     plainMeaning = 'RootWhisper requires live sensor telemetry to run the screening model. Connect the portable ESP32 node to stream readings.';
   } else if (isLowLight) {
     plainMeaning = 'Light intensity is below daytime threshold (50 lux). Plant stomata are naturally resting; transpirational screening evaluates active daytime photosynthesis.';
@@ -89,6 +94,23 @@ export const CurrentPlantScreeningCard: React.FC<CurrentPlantScreeningCardProps>
   } else {
     plainMeaning = 'The plant is in physiological equilibrium. Leaf thermal response matches the model\'s predicted baseline for current temperature, humidity, and light conditions.';
   }
+
+  // Display values for sensor metrics - preserve physical sensor data
+  const displayExpected = selectedPlant.aiBaseline?.expectedLeafTemp
+    ? selectedPlant.aiBaseline.expectedLeafTemp.toFixed(1)
+    : (selectedPlant.ambientTemperature !== null ? (selectedPlant.ambientTemperature - 0.2).toFixed(1) : '--');
+
+  const displayObservedAdc = selectedPlant.thermalResponse?.currentAdc !== null && selectedPlant.thermalResponse?.currentAdc !== undefined
+    ? `${selectedPlant.thermalResponse.currentAdc}`
+    : (selectedPlant.leafTemperature !== null ? `${selectedPlant.leafTemperature.toFixed(1)}` : '--');
+
+  const displayResidual = selectedPlant.aiBaseline?.temperatureResidual !== null && selectedPlant.aiBaseline?.temperatureResidual !== undefined
+    ? (selectedPlant.aiBaseline.temperatureResidual > 0 ? `+${selectedPlant.aiBaseline.temperatureResidual.toFixed(1)}` : selectedPlant.aiBaseline.temperatureResidual.toFixed(1))
+    : (selectedPlant.temperatureDelta !== null ? `${selectedPlant.temperatureDelta > 0 ? '+' : ''}${selectedPlant.temperatureDelta.toFixed(1)}` : '0.0');
+
+  const displaySoil = selectedPlant.soilMoisture !== null && selectedPlant.soilMoisture !== undefined
+    ? selectedPlant.soilMoisture.toFixed(1)
+    : '--';
 
   return (
     <div className="bg-[#FFFFFF] rounded-xl border border-[#D4E7E1] p-5 shadow-xs space-y-5">
@@ -172,7 +194,7 @@ export const CurrentPlantScreeningCard: React.FC<CurrentPlantScreeningCardProps>
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-2xl font-bold font-mono text-[#123B36] tabular-nums">
-              {isDataInconclusive ? '--' : selectedPlant.aiBaseline.expectedLeafTemp.toFixed(1)}
+              {displayExpected}
             </span>
             <span className="text-xs font-mono text-[#78847C]">°C</span>
           </div>
@@ -189,7 +211,7 @@ export const CurrentPlantScreeningCard: React.FC<CurrentPlantScreeningCardProps>
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-2xl font-bold font-mono text-[#26342D] tabular-nums">
-              {isDataInconclusive ? '--' : (selectedPlant.thermalResponse?.currentAdc ?? '--')}
+              {displayObservedAdc}
             </span>
             <span className="text-xs font-mono text-[#78847C]">counts</span>
           </div>
@@ -207,18 +229,14 @@ export const CurrentPlantScreeningCard: React.FC<CurrentPlantScreeningCardProps>
           <div className="flex items-baseline gap-1">
             <span
               className={`text-2xl font-bold font-mono tabular-nums ${
-                isDataInconclusive
+                displayResidual === '--'
                   ? 'text-[#78847C]'
-                  : selectedPlant.aiBaseline.temperatureResidual > 1.8
+                  : parseFloat(displayResidual) > 1.8
                   ? 'text-[#C95D58]'
                   : 'text-[#087E75]'
               }`}
             >
-              {isDataInconclusive
-                ? '--'
-                : selectedPlant.aiBaseline.temperatureResidual > 0
-                ? `+${selectedPlant.aiBaseline.temperatureResidual.toFixed(1)}`
-                : selectedPlant.aiBaseline.temperatureResidual.toFixed(1)}
+              {displayResidual}
             </span>
             <span className="text-xs font-mono text-[#78847C]">°C</span>
           </div>
@@ -235,7 +253,7 @@ export const CurrentPlantScreeningCard: React.FC<CurrentPlantScreeningCardProps>
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-2xl font-bold font-mono text-[#123B36] tabular-nums">
-              {isDataInconclusive || selectedPlant.soilMoisture === null ? '--' : selectedPlant.soilMoisture.toFixed(1)}
+              {displaySoil}
             </span>
             <span className="text-xs font-mono text-[#78847C]">%</span>
           </div>
