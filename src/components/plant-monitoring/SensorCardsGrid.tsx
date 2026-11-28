@@ -27,7 +27,7 @@ export const SensorCardsGrid: React.FC<SensorCardsGridProps> = ({
             Live Edge Sensor Telemetry
           </h2>
           <p className="text-xs text-[#78847C]">
-            Direct telemetry streams from node {plant.nodeId} via I2C & contactless MLX90614
+            Direct telemetry streams from node {plant.nodeId} via I2C and NTC sensor probe
           </p>
         </div>
         <span className="font-mono text-xs text-[#087E75] bg-[#D9F0EA] px-2.5 py-0.5 rounded-md">

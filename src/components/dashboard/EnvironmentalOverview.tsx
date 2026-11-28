@@ -78,7 +78,7 @@ export const EnvironmentalOverview: React.FC<EnvironmentalOverviewProps> = ({
       <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#D9F0EA]">
         <div>
           <h2 className="text-base font-semibold text-[#123B36] tracking-tight">
-            Chamber Microclimate Environment
+            Environmental Conditions
           </h2>
           <p className="text-xs text-[#78847C] mt-0.5">
             {environment.facilityName} · {environment.location}

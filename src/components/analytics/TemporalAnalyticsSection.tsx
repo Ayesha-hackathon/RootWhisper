@@ -127,7 +127,7 @@ export const TemporalAnalyticsSection: React.FC<TemporalAnalyticsSectionProps> =
           }`}
         >
           <Thermometer className="w-3.5 h-3.5" />
-          <span>Leaf Temp (°C) [MLX90614]</span>
+          <span>Leaf Thermal Response [NTC Sensor]</span>
         </button>
 
         <button

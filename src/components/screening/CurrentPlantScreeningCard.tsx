@@ -154,20 +154,20 @@ export const CurrentPlantScreeningCard: React.FC<CurrentPlantScreeningCardProps>
           </p>
         </div>
 
-        {/* 2. Observed Leaf Temperature */}
+        {/* 2. Leaf Thermal Response */}
         <div className="p-3.5 rounded-lg bg-[#F5FAF8] border border-[#D4E7E1]">
           <div className="flex items-center justify-between text-[#78847C] text-[11px] mb-1">
-            <span className="font-medium">Observed Leaf Temp</span>
-            <span className="font-mono text-[10px] text-[#78847C]">MLX90614</span>
+            <span className="font-medium">Thermal Response ADC</span>
+            <span className="font-mono text-[10px] text-[#087E75]">NTC Sensor</span>
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-2xl font-bold font-mono text-[#26342D] tabular-nums">
-              {isDataInconclusive ? '--' : selectedPlant.aiBaseline.observedLeafTemp.toFixed(1)}
+              {isDataInconclusive ? '--' : (selectedPlant.thermalResponse?.currentAdc ?? '--')}
             </span>
-            <span className="text-xs font-mono text-[#78847C]">°C</span>
+            <span className="text-xs font-mono text-[#78847C]">counts</span>
           </div>
           <p className="text-[10px] text-[#78847C] mt-1">
-            Contactless radiometric IR sensor
+            {selectedPlant.thermalResponse?.trend || 'Relative response'}
           </p>
         </div>
 

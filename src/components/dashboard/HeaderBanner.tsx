@@ -28,11 +28,11 @@ export const HeaderBanner: React.FC<HeaderBannerProps> = ({
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="text-[11px] font-semibold text-[#55B6A3] tracking-wider uppercase">
-              Adaptive Physiological Fingerprinting
+              RootWhisper Station
             </span>
             <span className="text-[#55B6A3]/60">·</span>
             <span className="text-[11px] text-[#D9F0EA]/80 font-mono">
-              Chamber Alpha
+              Fleet Overview
             </span>
           </div>
 
@@ -41,7 +41,7 @@ export const HeaderBanner: React.FC<HeaderBannerProps> = ({
           </h1>
 
           <p className="text-sm text-[#D9F0EA]/90 mt-1 max-w-2xl leading-relaxed">
-            Intelligent plant monitoring, environmental insights and early water-stress screening.
+            Real-time biophysical telemetry, environmental insights, and early water-stress detection.
           </p>
         </div>
 

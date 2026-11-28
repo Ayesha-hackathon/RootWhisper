@@ -15,7 +15,8 @@ import {
   ArrowUpRight,
   Wifi,
   HelpCircle,
-  AlertTriangle
+  AlertTriangle,
+  Activity,
 } from 'lucide-react';
 
 interface PlantCardProps {
@@ -191,61 +192,87 @@ export const PlantCard: React.FC<PlantCardProps> = ({ plant, onViewDetails }) =>
           </div>
         </div>
 
-        {/* 2x2 Sensor Metrics Grid */}
-        <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
-          {/* Leaf Temperature */}
-          <div className="p-2.5 rounded-lg bg-[#EAF4F0] border border-[#CCE2DB]">
-            <div className="flex items-center justify-between text-[#78847C] text-[11px] mb-1">
-              <span className="flex items-center gap-1">
-                <Thermometer className="w-3 h-3 text-[#087E75]" />
-                Leaf Temp
-              </span>
-              {plant.temperatureDelta !== null && (
-                <span className={`font-mono font-medium text-[10px] ${deltaColor}`}>
-                  {plant.temperatureDelta > 0 ? `+${plant.temperatureDelta.toFixed(1)}` : plant.temperatureDelta.toFixed(1)}°C Δ
-                </span>
-              )}
-            </div>
-            <p className="text-sm font-semibold font-mono text-[#123B36] tabular-nums">
-              {plant.leafTemperature !== null ? `${plant.leafTemperature.toFixed(1)}°C` : 'N/A'}
-            </p>
+        {/* Leaf Thermal Response Card (NTC Sensor) */}
+        <div className="mt-4 p-3 rounded-lg bg-[#F5FAF8] border border-[#CCE2DB] space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-[#123B36] flex items-center gap-1.5">
+              <Activity className="w-3.5 h-3.5 text-[#087E75]" />
+              Leaf Thermal Response
+            </span>
+            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-[#D9F0EA] text-[#087E75] border border-[#55B6A3]/30">
+              NTC Sensor
+            </span>
           </div>
 
-          {/* Ambient Temperature */}
-          <div className="p-2.5 rounded-lg bg-[#EAF4F0] border border-[#CCE2DB]">
-            <div className="text-[#78847C] text-[11px] mb-1">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+            <div>
+              <span className="text-[10px] text-[#78847C] block font-medium">Current ADC Reading</span>
+              <span className="text-base font-bold font-mono text-[#123B36]">
+                {plant.thermalResponse?.currentAdc !== null && plant.thermalResponse?.currentAdc !== undefined
+                  ? plant.thermalResponse.currentAdc
+                  : 'N/A'}
+              </span>
+            </div>
+            <div>
+              <span className="text-[10px] text-[#78847C] block font-medium">Baseline Reading</span>
+              <span className="text-base font-bold font-mono text-[#78847C]">
+                {plant.thermalResponse?.baselineAdc !== null && plant.thermalResponse?.baselineAdc !== undefined
+                  ? plant.thermalResponse.baselineAdc
+                  : '620'}
+              </span>
+            </div>
+            <div className="col-span-2 sm:col-span-1">
+              <span className="text-[10px] text-[#78847C] block font-medium">Detected Thermal Trend</span>
+              <span
+                className={`text-[11px] font-bold font-mono inline-block px-1.5 py-0.5 rounded mt-0.5 ${
+                  plant.thermalResponse?.trend === 'WARMER ↑'
+                    ? 'bg-[#FFF2F0] text-[#C95D58] border border-[#C95D58]/30'
+                    : plant.thermalResponse?.trend === 'COOLER ↓'
+                    ? 'bg-[#EBF5FB] text-[#2980B9] border border-[#2980B9]/30'
+                    : 'bg-[#D9F0EA] text-[#087E75] border border-[#55B6A3]/30'
+                }`}
+              >
+                {plant.thermalResponse?.trend || 'STABLE'}
+              </span>
+            </div>
+          </div>
+
+          <div className="pt-2 border-t border-[#D9F0EA] flex flex-col gap-0.5 text-[11px]">
+            <span className="font-mono text-[#26342D] text-[11px]">
+              {plant.thermalResponse?.deltaDescription || 'ADC counts within baseline threshold.'}
+            </span>
+            <span className="text-[10px] text-[#78847C] italic">
+              ADC values represent relative sensor response, not calibrated temperature.
+            </span>
+          </div>
+        </div>
+
+        {/* Environmental Indicators Row */}
+        <div className="mt-2.5 grid grid-cols-3 gap-2 text-xs">
+          <div className="p-2 rounded-lg bg-[#EAF4F0] border border-[#CCE2DB]">
+            <div className="text-[#78847C] text-[10px] mb-0.5 font-medium">
               Ambient Temp
             </div>
-            <p className="text-sm font-semibold font-mono text-[#26342D] tabular-nums">
+            <p className="text-xs font-semibold font-mono text-[#26342D] tabular-nums">
               {plant.ambientTemperature !== null ? `${plant.ambientTemperature.toFixed(1)}°C` : 'N/A'}
             </p>
           </div>
 
-          {/* Relative Humidity */}
-          <div className="p-2.5 rounded-lg bg-[#EAF4F0] border border-[#CCE2DB]">
-            <div className="text-[#78847C] text-[11px] mb-1">
+          <div className="p-2 rounded-lg bg-[#EAF4F0] border border-[#CCE2DB]">
+            <div className="text-[#78847C] text-[10px] mb-0.5 font-medium">
               Rel. Humidity
             </div>
-            <p className="text-sm font-semibold font-mono text-[#26342D] tabular-nums">
+            <p className="text-xs font-semibold font-mono text-[#26342D] tabular-nums">
               {plant.relativeHumidity !== null ? `${plant.relativeHumidity.toFixed(1)}%` : 'N/A'}
             </p>
           </div>
 
-          {/* Light Intensity */}
-          <div className="p-2.5 rounded-lg bg-[#EAF4F0] border border-[#CCE2DB]">
-            <div className="flex items-center gap-1 text-[#78847C] text-[11px] mb-1">
-              <Sun className="w-3 h-3 text-[#C58A35]" />
-              Ambient Light
+          <div className="p-2 rounded-lg bg-[#EAF4F0] border border-[#CCE2DB]">
+            <div className="text-[#78847C] text-[10px] mb-0.5 font-medium">
+              Light Level
             </div>
-            <p className="text-sm font-semibold font-mono text-[#26342D] tabular-nums">
-              {plant.lightIntensity !== null ? (
-                <>
-                  {plant.lightIntensity.toLocaleString()}{' '}
-                  <span className="text-[10px] font-normal font-sans text-[#78847C]">lux</span>
-                </>
-              ) : (
-                'N/A'
-              )}
+            <p className="text-xs font-semibold font-mono text-[#26342D] tabular-nums truncate">
+              {plant.lightIntensity !== null ? `${plant.lightIntensity.toLocaleString()} lx` : 'N/A'}
             </p>
           </div>
         </div>
@@ -286,14 +313,14 @@ export const PlantCardGrid: React.FC<PlantCardGridProps> = ({
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-lg font-semibold text-[#123B36] tracking-tight">
-            Monitored Species Fleet
+            Monitored Plants
           </h2>
           <p className="text-xs text-[#78847C]">
-            Continuous non-destructive thermal and capacitive screening nodes
+            Live sensor telemetry and early water-stress detection across monitored species
           </p>
         </div>
         <div className="text-xs text-[#78847C] font-mono">
-          3 Calibrated Species
+          3 Monitored Species
         </div>
       </div>
 

@@ -28,6 +28,7 @@ import {
   DataValidityState,
   SensorMetricDetail,
   AiBaselineStats,
+  LeafThermalResponse,
   NodeDiagnostic,
   SensorChannelDiagnostic,
   CommunicationErrorRecord,
@@ -365,6 +366,45 @@ class AntigravityApiService {
       ? Number(tele.vpd_kpa.toFixed(2))
       : null;
 
+    // NTC Thermistor Relative Thermal Response Calculation:
+    // NTC thermistor provides relative ADC readings, not calibrated temperature in °C.
+    // Baseline ADC reading is nominally 620 counts.
+    const baselineAdc = 620;
+    let currentAdc: number | null = null;
+    let thermalTrend: 'WARMER ↑' | 'COOLER ↓' | 'STABLE' = 'STABLE';
+    let deltaCounts: number | null = null;
+    let deltaDescription = 'Awaiting sensor stream from hardware.';
+
+    if (hasReceivedData && tele?.leaf_temp_c !== null && tele?.leaf_temp_c !== undefined) {
+      if (tele.leaf_temp_c > 100) {
+        currentAdc = Math.round(tele.leaf_temp_c);
+      } else {
+        // Map relative sensor voltage: standard NTC resistance decreases as temperature rises
+        currentAdc = Math.round(baselineAdc - (tele.leaf_temp_c - 24.0) * 20);
+      }
+      deltaCounts = currentAdc - baselineAdc;
+
+      if (deltaCounts <= -15) {
+        thermalTrend = 'WARMER ↑';
+        deltaDescription = `ADC decreased by approximately ${Math.abs(deltaCounts)} counts from baseline.`;
+      } else if (deltaCounts >= 15) {
+        thermalTrend = 'COOLER ↓';
+        deltaDescription = `ADC increased by approximately ${Math.abs(deltaCounts)} counts from baseline.`;
+      } else {
+        thermalTrend = 'STABLE';
+        deltaDescription = `ADC stable within ${Math.abs(deltaCounts)} counts of baseline.`;
+      }
+    }
+
+    const thermalResponse: LeafThermalResponse = {
+      currentAdc,
+      baselineAdc,
+      deltaCounts,
+      trend: thermalTrend,
+      deltaDescription,
+      note: 'ADC values represent relative sensor response, not calibrated temperature.',
+    };
+
     // AI Baseline Stats
     const aiBaseline: AiBaselineStats = {
       expectedLeafTemp: scr?.expected_leaf_temp_c ? Number(scr.expected_leaf_temp_c.toFixed(1)) : (ambientTemp !== null ? Number((ambientTemp - 0.2).toFixed(1)) : 0),
@@ -398,17 +438,17 @@ class AntigravityApiService {
         statusNote: tele?.soil_sensor_valid ? `ADC: ${tele.soil_moisture_raw} counts` : 'Probe uncalibrated / error',
       },
       leafTemperature: {
-        id: `${devId}_LT`,
-        name: 'Leaf Temperature',
-        sensorModel: 'MLX90614 Contactless IR',
-        value: tele?.mlx_connected ? leafTemp : null,
-        unit: '°C',
-        validity: getValidity(Boolean(tele?.mlx_connected), tele?.leaf_temp_c),
+        id: `${devId}_NTC`,
+        name: 'Leaf Thermal Response',
+        sensorModel: 'NTC Thermistor',
+        value: currentAdc,
+        unit: 'counts',
+        validity: getValidity(Boolean(tele?.mlx_connected || tele?.leaf_temp_c !== undefined), currentAdc),
         lastUpdated: this.formatSecondsAgo(elapsedSeconds),
-        minOptimal: 20.0,
-        maxOptimal: 32.0,
-        nominalRangeText: '20.0°C – 32.0°C',
-        statusNote: tele?.mlx_connected ? 'I2C 0x5A Active · Emissivity calibrated' : 'Sensor fault on I2C 0x5A',
+        minOptimal: 500,
+        maxOptimal: 700,
+        nominalRangeText: `Baseline: ${baselineAdc} counts`,
+        statusNote: 'ADC values represent relative sensor response, not calibrated temperature.',
       },
       ambientTemperature: {
         id: `${devId}_AT`,
@@ -465,6 +505,7 @@ class AntigravityApiService {
       soilMoisture: soilMoist,
       soilMoistureThreshold: dev.provisional_soil_dry_threshold_pct,
       leafTemperature: leafTemp,
+      thermalResponse,
       ambientTemperature: ambientTemp,
       temperatureDelta: deltaT,
       relativeHumidity: rh,

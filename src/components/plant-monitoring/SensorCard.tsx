@@ -61,6 +61,11 @@ export const SensorCard: React.FC<SensorCardProps> = ({
     statusNoteText = 'No fresh packet received for >40 minutes.';
   }
 
+  const isNtcThermal = sensor.name === 'Leaf Thermal Response' || sensor.unit === 'counts';
+  if (isNtcThermal && effectiveValidity === 'valid') {
+    statusNoteText = 'ADC values represent relative sensor response, not calibrated temperature.';
+  }
+
   return (
     <div className="bg-[#FFFFFF] rounded-xl border border-[#D4E7E1] p-4 shadow-xs flex flex-col justify-between h-full min-h-[170px] transition-all hover:border-[#55B6A3]">
       {/* Top row: Sensor Name & Hardware Model */}
@@ -80,12 +85,19 @@ export const SensorCard: React.FC<SensorCardProps> = ({
             </div>
           </div>
 
-          {/* Validity Badge */}
-          <span
-            className={`text-[10px] font-medium font-mono px-2 py-0.5 rounded border ${validityBadgeClass}`}
-          >
-            {validityLabel}
-          </span>
+          <div className="flex flex-col items-end gap-1">
+            {isNtcThermal && (
+              <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[#FAF9F3] text-[#123B36] border border-[#D4E7E1]">
+                NTC Sensor
+              </span>
+            )}
+            {/* Validity Badge */}
+            <span
+              className={`text-[10px] font-medium font-mono px-2 py-0.5 rounded border ${validityBadgeClass}`}
+            >
+              {validityLabel}
+            </span>
+          </div>
         </div>
 
         {/* Big Metric Display */}

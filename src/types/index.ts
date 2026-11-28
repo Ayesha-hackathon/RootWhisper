@@ -34,6 +34,17 @@ export interface AiBaselineStats {
   summaryInsight: string;
 }
 
+export type ThermalTrend = 'WARMER ↑' | 'COOLER ↓' | 'STABLE';
+
+export interface LeafThermalResponse {
+  currentAdc: number | null;
+  baselineAdc: number | null;
+  deltaCounts: number | null;
+  trend: ThermalTrend;
+  deltaDescription: string;
+  note: string;
+}
+
 export type HardwareNodeState = 'ONLINE' | 'OFFLINE' | 'WAITING FOR FIRST DATA' | 'STALE' | 'CONNECTION ERROR';
 
 export interface PlantTelemetry {
@@ -51,7 +62,8 @@ export interface PlantTelemetry {
   stressIndex: number; // 0.00 to 1.00 (Crop Water Stress Index - CWSI)
   soilMoisture: number | null; // percentage % (null when awaiting data)
   soilMoistureThreshold: number; // %
-  leafTemperature: number | null; // °C (radiometric IR, null when awaiting data)
+  leafTemperature: number | null; // legacy field (null when awaiting data)
+  thermalResponse?: LeafThermalResponse; // Relative NTC ADC response & trend
   ambientTemperature: number | null; // °C (null when awaiting data)
   temperatureDelta: number | null; // T_leaf - T_ambient (°C)
   relativeHumidity: number | null; // % (null when awaiting data)
