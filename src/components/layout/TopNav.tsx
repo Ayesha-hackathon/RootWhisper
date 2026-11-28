@@ -91,7 +91,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                 : 'text-[#D9F0EA]/85 hover:text-white hover:bg-[#1A4D45]/60'
             }`}
           >
-            AI Screening
+            AI Plant Screening
           </button>
           <button
             onClick={() => onSelectTab('sensor-diagnostics')}

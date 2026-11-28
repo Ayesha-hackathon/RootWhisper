@@ -43,7 +43,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'plant-monitoring', label: 'Plant Monitoring', icon: Sprout },
     { id: 'analytics', label: 'Analytics', icon: Activity },
-    { id: 'ai-screening', label: 'AI Screening', icon: Activity },
+    { id: 'ai-screening', label: 'AI Plant Screening', icon: Activity },
     { id: 'sensor-diagnostics', label: 'Sensor Diagnostics', icon: Cpu },
     { id: 'reports', label: 'Reports', icon: FileText },
     { id: 'irrigation', label: 'Irrigation', icon: Droplets },

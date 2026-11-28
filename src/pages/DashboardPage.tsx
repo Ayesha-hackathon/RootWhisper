@@ -5,7 +5,9 @@
 
 import React from 'react';
 import { HeaderBanner } from '../components/dashboard/HeaderBanner';
+import { PlatformPurposeCard } from '../components/dashboard/PlatformPurposeCard';
 import { KpiOverview } from '../components/dashboard/KpiOverview';
+import { AiScreeningEntryPoint } from '../components/dashboard/AiScreeningEntryPoint';
 import { PlantCardGrid } from '../components/dashboard/PlantCardGrid';
 import { EnvironmentalOverview } from '../components/dashboard/EnvironmentalOverview';
 import { RecentActivity } from '../components/dashboard/RecentActivity';
@@ -52,12 +54,25 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         />
       </section>
 
+      {/* Platform Purpose Explanation */}
+      <section>
+        <PlatformPurposeCard onLearnMore={() => onNavigateTab('ai-screening')} />
+      </section>
+
       {/* KPI Cards */}
       <section>
         <KpiOverview
           kpis={kpis}
           onFilterNodes={() => onNavigateTab('sensor-diagnostics')}
           onViewScreenings={() => onNavigateTab('ai-screening')}
+        />
+      </section>
+
+      {/* AI Screening Discovery Entry Point */}
+      <section>
+        <AiScreeningEntryPoint
+          plants={plants}
+          onNavigateToScreening={() => onNavigateTab('ai-screening')}
         />
       </section>
 
