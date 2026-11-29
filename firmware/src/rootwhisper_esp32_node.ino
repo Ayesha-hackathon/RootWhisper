@@ -42,12 +42,13 @@
 #define DEFAULT_PLANT_ID "TULSI_01"
 #endif
 
-// Active specimen assignment (initialized from DEFAULT_PLANT_ID, updated via cloud sync)
-String currentPlantId = DEFAULT_PLANT_ID;
+// Active specimen assignment in RAM (initialized from DEFAULT_PLANT_ID, updated dynamically via cloud sync)
+String activePlantId = DEFAULT_PLANT_ID;
+#define currentPlantId activePlantId
 
-// Periodic cloud assignment check timer
+// Periodic cloud assignment check timer (polls every 10 seconds for rapid dynamic switching)
 unsigned long lastAssignmentCheckMillis = 0;
-const unsigned long ASSIGNMENT_CHECK_INTERVAL_MS = 30000; // Check every 30 seconds
+const unsigned long ASSIGNMENT_CHECK_INTERVAL_MS = 10000; // Check every 10 seconds
 
 // HTTP Transmission settings
 const int HTTP_TIMEOUT_MS = 25000; // 25s timeout for Render cold start tolerance
@@ -319,9 +320,9 @@ void syncPlantAssignment() {
 
   // Gate HTTPS execution behind valid clock to guarantee TLS certificate chain verification
   if (!isClockSynchronized()) {
-    Serial.println("[Assignment] Clock not synchronized yet. Retrying NTP sync before HTTPS...");
+    Serial.println("[SYNC] Clock not synchronized yet. Retrying NTP sync before HTTPS...");
     if (!syncNTP(10)) {
-      Serial.println("[Assignment] Deferring cloud assignment sync until system clock is valid.");
+      Serial.println("[SYNC] Deferring cloud assignment sync until system clock is valid.");
       return;
     }
   }
@@ -335,13 +336,13 @@ void syncPlantAssignment() {
     secureClient.setCACert(RENDER_CA_BUNDLE);
     secureClient.setTimeout(25000); // 25s timeout (milliseconds)
     if (!http.begin(secureClient, url)) {
-      Serial.println("[Assignment] HTTPS initialization failed.");
+      Serial.println("[SYNC] HTTPS initialization failed.");
       secureClient.stop();
       return;
     }
   } else {
     if (!http.begin(url)) {
-      Serial.println("[Assignment] HTTP initialization failed.");
+      Serial.println("[SYNC] HTTP initialization failed.");
       return;
     }
   }
@@ -362,34 +363,36 @@ void syncPlantAssignment() {
           if (secondQuote != -1) {
             String newPlantId = payload.substring(firstQuote + 1, secondQuote);
             newPlantId.trim();
-            if (newPlantId.length() > 0 && newPlantId != currentPlantId) {
-              Serial.println();
-              Serial.println("**************************************************");
-              Serial.println("[Assignment] >>> PLANT ASSIGNMENT SWITCH DETECTED <<<");
-              Serial.print("[Assignment] Previous Plant: ");
-              Serial.println(currentPlantId);
-              Serial.print("[Assignment] New Assigned Plant: ");
-              Serial.println(newPlantId);
-              Serial.println("**************************************************");
-              currentPlantId = newPlantId;
-            } else if (newPlantId.length() > 0) {
-              Serial.print("[Assignment] Confirmed active plant: ");
-              Serial.println(currentPlantId);
+            newPlantId.toUpperCase();
+            if (newPlantId == "TULSI_01" || newPlantId == "HIBISCUS_01" || newPlantId == "MONEYPLANT_01") {
+              if (newPlantId != activePlantId) {
+                Serial.println();
+                Serial.println("**************************************************");
+                Serial.println("[SYNC] >>> PLANT ASSIGNMENT SWITCH DETECTED <<<");
+                Serial.print("[SYNC] Previous Plant: ");
+                Serial.println(activePlantId);
+                Serial.print("[SYNC] New Assigned Plant: ");
+                Serial.println(newPlantId);
+                Serial.println("**************************************************");
+                activePlantId = newPlantId;
+              }
+              Serial.print("[SYNC] Assigned plant: ");
+              Serial.println(activePlantId);
             }
           }
         }
       }
     }
   } else if (httpCode > 0) {
-    Serial.print("[Assignment] Server HTTP status: ");
+    Serial.print("[SYNC] Server HTTP status: ");
     Serial.println(httpCode);
-    Serial.print("[Assignment] Fetch failed. Retaining last confirmed plant: ");
-    Serial.println(currentPlantId);
+    Serial.print("[SYNC] Retaining active plant: ");
+    Serial.println(activePlantId);
   } else {
-    Serial.print("[Assignment] Sync network error: ");
+    Serial.print("[SYNC] Sync network error: ");
     Serial.println(http.errorToString(httpCode));
-    Serial.print("[Assignment] Retaining last confirmed plant: ");
-    Serial.println(currentPlantId);
+    Serial.print("[SYNC] Retaining active plant: ");
+    Serial.println(activePlantId);
   }
 
   http.end();
@@ -516,14 +519,21 @@ void sendTelemetry(
   http.addHeader("Content-Type", "application/json");
   http.setTimeout(HTTP_TIMEOUT_MS);
 
+  Serial.print("[TELEMETRY] Sending readings for plant: ");
+  Serial.println(activePlantId);
   Serial.println("[HTTP] Transmitting telemetry to: " + targetUrl);
   Serial.println("[HTTP] Payload: " + payload);
 
   int httpCode = http.POST(payload);
 
   if (httpCode > 0) {
-    Serial.print("[HTTP] Server Response Status: ");
-    Serial.println(httpCode);
+    if (httpCode == 200 || httpCode == 201) {
+      Serial.print("[HTTP] Telemetry accepted: ");
+      Serial.println(httpCode);
+    } else {
+      Serial.print("[HTTP] Server Response Status: ");
+      Serial.println(httpCode);
+    }
     String responseBody = http.getString();
     Serial.print("[HTTP] Screening Analysis: ");
     Serial.println(responseBody);

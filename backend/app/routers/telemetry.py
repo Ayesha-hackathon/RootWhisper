@@ -58,10 +58,9 @@ def ingest_sensor_telemetry(payload: TelemetryIngestRequest, db: Session = Depen
             detail=f"Invalid plant_id '{plant_id}'. Valid plants: {VALID_PLANT_IDS}"
         )
 
-    # Sync hardware device assignment if device is portable node
-    if existing_dev and (device_id == DEFAULT_PORTABLE_DEVICE_ID):
-        if existing_dev.assigned_plant_id != plant_id:
-            existing_dev.assigned_plant_id = plant_id
+    # Note: Telemetry ingestion honors incoming validated plant_id without mutating
+    # the device's persistent assignment in `existing_dev.assigned_plant_id`.
+    # Explicit assignment is controlled exclusively by POST /api/v1/devices/{device_id}/assign.
 
     # 2. Timestamp resolution
     recorded_time = datetime.now(timezone.utc)
