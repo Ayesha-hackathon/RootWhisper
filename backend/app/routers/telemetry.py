@@ -34,7 +34,7 @@ def ingest_sensor_telemetry(payload: TelemetryIngestRequest, db: Session = Depen
     """
     # 1. Device and Plant identification
     device_id = payload.device_id.upper()
-    if device_id not in ACTIVE_DEVICES and device_id != DEFAULT_PORTABLE_DEVICE_ID and not device_id.startswith("ESP32_"):
+    if device_id not in ACTIVE_DEVICES and device_id != DEFAULT_PORTABLE_DEVICE_ID:
         raise HTTPException(
             status_code=400,
             detail=f"Unknown device_id '{payload.device_id}'. Registered devices: {list(ACTIVE_DEVICES.keys())}"
@@ -59,7 +59,7 @@ def ingest_sensor_telemetry(payload: TelemetryIngestRequest, db: Session = Depen
         )
 
     # Sync hardware device assignment if device is portable node
-    if existing_dev and (device_id == DEFAULT_PORTABLE_DEVICE_ID or device_id.startswith("ESP32_")):
+    if existing_dev and (device_id == DEFAULT_PORTABLE_DEVICE_ID):
         if existing_dev.assigned_plant_id != plant_id:
             existing_dev.assigned_plant_id = plant_id
 
