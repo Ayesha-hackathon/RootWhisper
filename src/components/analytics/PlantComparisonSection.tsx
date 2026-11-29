@@ -71,16 +71,26 @@ export const PlantComparisonSection: React.FC<PlantComparisonSectionProps> = ({
     let hibiscusVal = row.hibiscusVal;
     let moneyPlantVal = row.moneyPlantVal;
 
-    if (row.sensorName === 'Soil Moisture' && tulsi?.soilMoisture !== null && tulsi?.soilMoisture !== undefined) {
-      tulsiVal = tulsi.soilMoisture;
-    } else if (row.sensorName === 'Leaf Thermal Response' && tulsi?.thermalResponse?.currentAdc !== null && tulsi?.thermalResponse?.currentAdc !== undefined) {
-      tulsiVal = tulsi.thermalResponse.currentAdc;
-    } else if (row.sensorName === 'Ambient Temperature' && tulsi?.ambientTemperature !== null && tulsi?.ambientTemperature !== undefined) {
-      tulsiVal = tulsi.ambientTemperature;
-    } else if (row.sensorName === 'Relative Humidity' && tulsi?.relativeHumidity !== null && tulsi?.relativeHumidity !== undefined) {
-      tulsiVal = tulsi.relativeHumidity;
-    } else if (row.sensorName === 'Light Intensity' && tulsi?.lightIntensity !== null && tulsi?.lightIntensity !== undefined) {
-      tulsiVal = Math.round(tulsi.lightIntensity);
+    if (row.sensorName === 'Soil Moisture') {
+      if (tulsi?.soilMoisture !== null && tulsi?.soilMoisture !== undefined) tulsiVal = tulsi.soilMoisture;
+      if (hibiscus?.soilMoisture !== null && hibiscus?.soilMoisture !== undefined) hibiscusVal = hibiscus.soilMoisture;
+      if (moneyPlant?.soilMoisture !== null && moneyPlant?.soilMoisture !== undefined) moneyPlantVal = moneyPlant.soilMoisture;
+    } else if (row.sensorName === 'Leaf Thermal Response') {
+      if (tulsi?.thermalResponse?.currentAdc !== null && tulsi?.thermalResponse?.currentAdc !== undefined) tulsiVal = tulsi.thermalResponse.currentAdc;
+      if (hibiscus?.thermalResponse?.currentAdc !== null && hibiscus?.thermalResponse?.currentAdc !== undefined) hibiscusVal = hibiscus.thermalResponse.currentAdc;
+      if (moneyPlant?.thermalResponse?.currentAdc !== null && moneyPlant?.thermalResponse?.currentAdc !== undefined) moneyPlantVal = moneyPlant.thermalResponse.currentAdc;
+    } else if (row.sensorName === 'Ambient Temperature') {
+      if (tulsi?.ambientTemperature !== null && tulsi?.ambientTemperature !== undefined) tulsiVal = tulsi.ambientTemperature;
+      if (hibiscus?.ambientTemperature !== null && hibiscus?.ambientTemperature !== undefined) hibiscusVal = hibiscus.ambientTemperature;
+      if (moneyPlant?.ambientTemperature !== null && moneyPlant?.ambientTemperature !== undefined) moneyPlantVal = moneyPlant.ambientTemperature;
+    } else if (row.sensorName === 'Relative Humidity') {
+      if (tulsi?.relativeHumidity !== null && tulsi?.relativeHumidity !== undefined) tulsiVal = tulsi.relativeHumidity;
+      if (hibiscus?.relativeHumidity !== null && hibiscus?.relativeHumidity !== undefined) hibiscusVal = hibiscus.relativeHumidity;
+      if (moneyPlant?.relativeHumidity !== null && moneyPlant?.relativeHumidity !== undefined) moneyPlantVal = moneyPlant.relativeHumidity;
+    } else if (row.sensorName === 'Light Intensity') {
+      if (tulsi?.lightIntensity !== null && tulsi?.lightIntensity !== undefined) tulsiVal = Math.round(tulsi.lightIntensity);
+      if (hibiscus?.lightIntensity !== null && hibiscus?.lightIntensity !== undefined) hibiscusVal = Math.round(hibiscus.lightIntensity);
+      if (moneyPlant?.lightIntensity !== null && moneyPlant?.lightIntensity !== undefined) moneyPlantVal = Math.round(moneyPlant.lightIntensity);
     }
 
     return {

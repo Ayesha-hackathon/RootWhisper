@@ -117,7 +117,9 @@ export const CurrentPlantScreeningCard: React.FC<CurrentPlantScreeningCardProps>
       {/* 1. Plant Selector Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#D9F0EA]">
         <div className="flex items-center gap-1.5 p-1 bg-[#EDF7F4] rounded-lg border border-[#D4E7E1]">
-          {plants.map((plant) => (
+          {plants
+            .filter((p) => p.code !== 'ESP32_PORTABLE_01' && !p.id.toLowerCase().includes('esp32'))
+            .map((plant) => (
             <button
               key={plant.id}
               onClick={() => onSelectPlant(plant.id)}
@@ -143,7 +145,9 @@ export const CurrentPlantScreeningCard: React.FC<CurrentPlantScreeningCardProps>
                 : 'bg-[#FFF8EB] text-[#C58A35] border-[#C58A35]/40'
             }`}
           >
-            {selectedPlant.hardwareStatus || 'WAITING FOR FIRST DATA'}
+            {selectedPlant.nodeId && selectedPlant.nodeId !== 'Unassigned'
+              ? (selectedPlant.hasReceivedData ? `Node: ${selectedPlant.nodeId} (Connected)` : `Node: ${selectedPlant.nodeId} (Awaiting data)`)
+              : 'Station Unassigned (Standby)'}
           </span>
         </div>
       </div>

@@ -42,18 +42,18 @@ export const SensorCard: React.FC<SensorCardProps> = ({
   if (simulatedState === 'offline') {
     if (sensor.value !== null && sensor.value !== undefined) {
       displayValue = `${sensor.value}`;
-      effectiveValidity = 'stale';
-      validityLabel = 'Recent Reading';
-      validityBadgeClass = 'bg-[#FFF8EB] text-[#C58A35] border-[#C58A35]/40';
-      lastUpdateText = sensor.lastUpdated || 'Recently received';
-      statusNoteText = sensor.statusNote || 'Showing verified sensor telemetry.';
+      effectiveValidity = 'valid';
+      validityLabel = 'Valid';
+      validityBadgeClass = 'bg-[#D9F0EA] text-[#087E75] border-[#55B6A3]/40';
+      lastUpdateText = sensor.lastUpdated || 'Just now';
+      statusNoteText = sensor.statusNote || 'Showing verified physical sensor telemetry.';
     } else {
       effectiveValidity = 'unavailable';
       displayValue = '--';
       validityLabel = 'Unavailable';
       validityBadgeClass = 'bg-[#F4F4F4] text-[#6B7280] border-[#D1D5DB]';
       lastUpdateText = sensor.lastUpdated || 'Awaiting telemetry';
-      statusNoteText = 'Node heartbeat lost. Awaiting telemetry reconnect.';
+      statusNoteText = sensor.statusNote || 'Station awaiting hardware deployment.';
     }
   } else if (simulatedState === 'invalid') {
     effectiveValidity = 'invalid';
@@ -145,7 +145,7 @@ export const SensorCard: React.FC<SensorCardProps> = ({
                   Current ADC
                 </span>
                 <span className="text-lg font-bold font-mono text-[#123B36] tracking-tight">
-                  {effectiveValidity === 'unavailable' ? '--' : currentAdc !== null ? currentAdc : '--'}
+                  {currentAdc !== null ? currentAdc : '--'}
                 </span>
               </div>
               <div>

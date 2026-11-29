@@ -261,6 +261,8 @@ export default function App() {
             onBackToDashboard={() => setCurrentTab('dashboard')}
             onTriggerScreening={handleTriggerScreening}
             onTriggerIrrigation={handleTriggerIrrigation}
+            onRefresh={handleRefresh}
+            isHardwareOnline={nodes.some((n) => n.status === 'online')}
           />
         ) : (
           <DashboardPage
